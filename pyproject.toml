@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aion-recovery-vault"
+version = "0.1.0"
+description = "Local explicit checkpoints and verified recovery into new directories"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+aion-vault = "aion_vault.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["aion_vault*"]

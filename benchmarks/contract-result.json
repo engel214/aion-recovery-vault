@@ -1,0 +1,16 @@
+{
+  "schema": "aion-contract/1",
+  "synthetic_only": true,
+  "checkpoint_cases": 32,
+  "verified_checkpoints": 32,
+  "successful_new_directory_restores": 32,
+  "byte_identical_files": 128,
+  "byte_identical_payload_bytes": 45056,
+  "corruption_refused_before_restore": 32,
+  "existing_destination_refused": 32,
+  "source_unchanged": 32,
+  "logical_payload_bytes": 45056,
+  "stored_blob_payload_bytes": 28672,
+  "payload_dedup_percent": 36.36,
+  "notice": "Controlled small synthetic cases; blob bytes exclude manifests and filesystem overhead, no power-loss, database consistency, encryption or production recovery claim."
+}
