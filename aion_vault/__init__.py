@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
 import re
 import stat
 from pathlib import Path
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 MAX_FILE = 4 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_MANIFEST = 128 * 1024
@@ -219,8 +220,14 @@ def snapshot(source,names,destination):
             "manifest_sha256":digest(manifest)}
 
 
-def verified_checkpoint(checkpoint):
+def verified_checkpoint(checkpoint, *, expected_manifest_sha256=None):
+    if expected_manifest_sha256 is not None and (not isinstance(expected_manifest_sha256, str)
+            or SHA.fullmatch(expected_manifest_sha256) is None):
+        raise RecoveryError('invalid-expected-manifest-digest')
     raw=read_relative(checkpoint,"manifest.json",MAX_MANIFEST)
+    manifest_hash = digest(raw)
+    if expected_manifest_sha256 is not None and not hmac.compare_digest(manifest_hash, expected_manifest_sha256):
+        raise RecoveryError('manifest-digest-mismatch')
     manifest=parse_manifest(raw)
     blobs={}
     for row in manifest["files"]:
@@ -232,19 +239,20 @@ def verified_checkpoint(checkpoint):
             blobs[key]=data
         elif len(blobs[key])!=row["size"]:
             raise RecoveryError("blob-integrity-failed")
-    return manifest,blobs,digest(raw)
+    return manifest,blobs,manifest_hash
 
 
-def verify(checkpoint):
-    manifest,blobs,manifest_hash=verified_checkpoint(checkpoint)
+def verify(checkpoint, *, expected_manifest_sha256=None):
+    manifest,blobs,manifest_hash=verified_checkpoint(checkpoint, expected_manifest_sha256=expected_manifest_sha256)
     return {"schema":"aion-result/1","status":"verified","files":len(manifest["files"]),
             "unique_blobs":len(blobs),"manifest_sha256":manifest_hash,
+            "trusted_digest_checked": expected_manifest_sha256 is not None,
             "notice":"Internal consistency only; keep a trusted manifest hash separately."}
 
 
-def restore(checkpoint,destination):
+def restore(checkpoint,destination, *, expected_manifest_sha256=None):
     # Verify every payload and retain the verified bytes before any restore writes.
-    manifest,blobs,manifest_hash=verified_checkpoint(checkpoint)
+    manifest,blobs,manifest_hash=verified_checkpoint(checkpoint, expected_manifest_sha256=expected_manifest_sha256)
     root=fresh_root(destination)
     for row in manifest["files"]:
         write_new(root,row["path"],blobs[row["sha256"]])
@@ -264,4 +272,5 @@ def restore(checkpoint,destination):
     except OSError as exc:
         raise RecoveryError("destination-write-failed-incomplete") from exc
     return {"schema":"aion-result/1","status":"restored-to-new-directory",
-            "files":len(manifest["files"]),"unique_blobs":len(blobs),"manifest_sha256":manifest_hash}
+            "files":len(manifest["files"]),"unique_blobs":len(blobs),"manifest_sha256":manifest_hash,
+            "trusted_digest_checked": expected_manifest_sha256 is not None}
