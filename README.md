@@ -37,3 +37,13 @@ Ferramenta local de checkpoints explícitos e recuperação verificada em uma no
 
 ## v0.2.0
 [Optional independently trusted manifest digest](docs/MANIFEST-ANCHOR.md), checked before restore; 26 tests. The expected digest must be stored separately and protected; it is not encryption or signature. Daily/manual CI verification.
+
+## v0.3.0 — audit hardening
+
+Pinned input and new-output directory descriptors; reject destination overlap by directory identity. Sync newly created directories and their parents, then the completion indicator. If writing or syncing the indicator fails, remove only the entry created by this operation when possible; leave the incomplete tree for inspection. **A failed or interrupted operation is incomplete even if a marker survives.** Verify a trusted manifest digest, require successful restore status, validate restored bytes against the manifest, and check the matching marker before use. No power-loss certification or transaction guarantee.
+
+To require a separately protected SHA-256 digest: `verify --require-trusted-anchor --expect-manifest-sha256 HASH` or the same flags on `restore`. Reports distinguish internal consistency from a matching expected digest. Existing v1 checkpoints and default byte-only snapshots/restores remain compatible. Optional `snapshot --record-executable` creates v2 metadata; only `restore --restore-executable --expect-manifest-sha256 HASH` restores owner executable bits. It never runs files nor restores privileged bits, group/other permissions or ownership. Caller must authorize executable restoration separately.
+
+Read [audit details, tests and limits](docs/AUDIT-0.3.md). The original deterministic synthetic benchmark remains frozen; 43 regression tests cover the original contracts plus injected partial-write/sync failures, root replacement, path overlap and opt-in executable metadata.
+
+**Português:** v0.3 preserva o formato padrão v1, reforça a recuperação com descritores estáveis, sincronização de diretórios, recusa de destinos sobrepostos e limpeza somente do indicador próprio em caso de falha. A presença isolada do marcador não comprova sucesso nem durabilidade contra perda de energia. O modo executável exige metadados v2, autorização explícita e hash confiável.

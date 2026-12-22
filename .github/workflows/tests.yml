@@ -10,11 +10,18 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
     strategy:
+      fail-fast: false
       matrix:
-        python: ['3.10', '3.12']
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: ubuntu-24.04
+            python: '3.12'
+          - os: macos-latest
+            python: '3.12'
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
         with:
@@ -23,4 +30,35 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python3 -B -m unittest discover -s tests -v
-      - run: python3 -B benchmarks/contracts.py
+      - name: Compare frozen contract benchmark
+        run: |
+          python3 -B - <<'PY'
+          import json, pathlib, subprocess, sys
+          actual = json.loads(subprocess.check_output([sys.executable, "-B", "benchmarks/contracts.py"]))
+          expected = json.loads(pathlib.Path("benchmarks/contract-result.json").read_text())
+          assert actual == expected, (actual, expected)
+          print(json.dumps(actual, sort_keys=True))
+          PY
+      - name: Version consistency
+        run: |
+          python3 -B - <<'PY'
+          import pathlib, re
+          from aion_vault import __version__
+          metadata = pathlib.Path("pyproject.toml").read_text()
+          assert re.search(r'^version = "([^"]+)"$', metadata, re.M)[1] == __version__
+          assert f"## {__version__}" in pathlib.Path("CHANGELOG.md").read_text()
+          assert f"v{__version__}" in pathlib.Path("README.md").read_text()
+          PY
+      - name: Build/install entry-point check (no runtime dependencies)
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12' && github.event_name != 'schedule'
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-deps .
+          cd "${{ runner.temp }}"
+          python3 -B - <<'PY'
+          import importlib.metadata, subprocess, sys
+          import aion_vault
+          version = importlib.metadata.version("aion-recovery-vault")
+          assert aion_vault.__version__ == version
+          assert subprocess.check_output([sys.executable, "-m", "aion_vault", "--version"], text=True).strip() == version
+          assert subprocess.check_output(["aion-vault", "--version"], text=True).strip() == version
+          PY
