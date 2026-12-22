@@ -28,8 +28,12 @@ Both destination directories must not already exist. Choose a trusted parent dir
 
 ## Evidence
 
-20 local regression tests and 32 controlled synthetic recovery cases: 128 recovered files matched source bytes, every altered checkpoint was refused before creating a restore destination, and every existing restore directory was refused. See [benchmark](benchmarks/contract-result.json) and [security model](SECURITY.md). This is not a backup replacement, full disaster recovery guarantee, or database-consistency test.
+20 initial local regression tests and 32 controlled synthetic recovery cases: 128 recovered files matched source bytes, every altered checkpoint was refused before creating a restore destination, and every existing restore directory was refused. See [benchmark](benchmarks/contract-result.json) and [security model](SECURITY.md). This is not a backup replacement, full disaster recovery guarantee, or database-consistency test.
 
 ## Português
 
 Ferramenta local de checkpoints explícitos e recuperação verificada em uma nova pasta. Não modifica o original, não substitui destinos existentes e recusa um checkpoint com dados alterados ou ausentes. Não é um backup completo; não fornece criptografia ou consistência de banco de dados em uso.
+
+
+## v0.2.0
+[Optional independently trusted manifest digest](docs/MANIFEST-ANCHOR.md), checked before restore; 26 tests. The expected digest must be stored separately and protected; it is not encryption or signature. Daily/manual CI verification.

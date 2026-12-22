@@ -14,17 +14,19 @@ def main(argv=None):
     snap.add_argument("--destination",required=True)
     check=command.add_parser("verify")
     check.add_argument("--checkpoint",required=True)
+    check.add_argument("--expect-manifest-sha256", help="Separately trusted SHA-256 of exact manifest bytes")
     recover=command.add_parser("restore")
     recover.add_argument("--checkpoint",required=True)
     recover.add_argument("--destination",required=True)
+    recover.add_argument("--expect-manifest-sha256", help="Refuse unless exact manifest matches this trusted digest")
     args=parser.parse_args(argv)
     try:
         if args.command=="snapshot":
             result=snapshot(args.source,args.file,args.destination)
         elif args.command=="verify":
-            result=verify(args.checkpoint)
+            result=verify(args.checkpoint,expected_manifest_sha256=args.expect_manifest_sha256)
         else:
-            result=restore(args.checkpoint,args.destination)
+            result=restore(args.checkpoint,args.destination,expected_manifest_sha256=args.expect_manifest_sha256)
     except RecoveryError as exc:
         print(json.dumps({"status":"refused","reason":str(exc)}),file=sys.stderr)
         return 2
