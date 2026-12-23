@@ -47,3 +47,7 @@ To require a separately protected SHA-256 digest: `verify --require-trusted-anch
 Read [audit details, tests and limits](docs/AUDIT-0.3.md). The original deterministic synthetic benchmark remains frozen; 43 regression tests cover the original contracts plus injected partial-write/sync failures, root replacement, path overlap and opt-in executable metadata.
 
 **Português:** v0.3 preserva o formato padrão v1, reforça a recuperação com descritores estáveis, sincronização de diretórios, recusa de destinos sobrepostos e limpeza somente do indicador próprio em caso de falha. A presença isolada do marcador não comprova sucesso nem durabilidade contra perda de energia. O modo executável exige metadados v2, autorização explícita e hash confiável.
+
+## Process interruption validation
+
+[Real SIGKILL boundary experiment](docs/PROCESS-INTERRUPTION.md): ten controlled process interruptions on synthetic files validate refusal and fresh retry behavior. These are not power-loss tests, and a surviving marker does not establish successful completion.
