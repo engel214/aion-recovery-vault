@@ -185,6 +185,18 @@ class SQLiteConsistencyTests(unittest.TestCase):
                 self.assertEqual(writer.execute("SELECT id FROM ledger ORDER BY id").fetchall(), [(1,), (2,), (3,)])
                 writer.rollback()
                 self.assertEqual(writer.execute("SELECT id FROM ledger ORDER BY id").fetchall(), [(1,), (2,)])
+
+                # A later committed change must not follow a completed checkpoint.
+                writer.execute("INSERT INTO ledger VALUES (4,9,9)")
+                writer.commit()
+                self.assertEqual(writer.execute("SELECT COUNT(*) FROM ledger").fetchone(), (3,))
+                vault.restore(root / "trusted", root / "later",
+                              expected_manifest_sha256=anchor, require_trusted_anchor=True)
+                later = root / "later" / "consistent.db"
+                self.assertEqual(later.read_bytes(), expected)
+                with closing(sqlite3.connect(later.as_uri() + "?mode=ro", uri=True)) as frozen:
+                    self.assertEqual(frozen.execute("SELECT id FROM ledger ORDER BY id").fetchall(),
+                                     [(1,), (2,)])
             finally:
                 backup.close()
                 reader.close()
