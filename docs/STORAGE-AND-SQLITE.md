@@ -35,3 +35,7 @@ SQLite-specific backup consistency depends on SQLite's backup API and transactio
 16/16 falhas sintéticas de gravação/sincronização produziram falha controlada, sem marcador final; 16/16 destinos parciais recusaram reutilização sem alteração; 32/32 arquivos restaurados em destinos novos e os checkpoints originais preservados. Isso não simula perda de energia nem certifica hardware.
 
 O teste SQLite em WAL mostra que a exportação consistente com a API oficial de backup recupera os dois registros confirmados e exclui a transação não confirmada. Em contraste, copiar apenas o arquivo principal de um banco SQLite ativo produz uma restauração de bytes íntegros e até passa no integrity_check, mas perde um registro confirmado que só estava no WAL. Integridade dos bytes não garante consistência do banco ativo.
+
+## Subsequent individual CI / CI individual posterior
+
+After the original Linux experiment, [GitHub Actions run 51225760623](https://github.com/engel214/aion-recovery-vault/actions/runs/51225760623) passed the unit suite, frozen benchmark and version checks on Ubuntu (Python 3.10 and 3.12) and macOS (Python 3.12) for the original PR #5 revision `003d6b0cfc92d6563bcdb6e7abd64bc8d6488619`. This resolves the individual macOS CI evidence gap but does not certify power loss, physical storage faults, or generic database consistency.
