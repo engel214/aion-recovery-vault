@@ -1,0 +1,42 @@
+name: macOS recovery contract tests
+# Separate from tests.yml so a missing hosted macOS runner does not report the Linux checks as failed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 11 * * *' # UTC; staggered before daily review
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
+        with:
+          python-version: '3.12'
+      - run: python3 -B -m unittest discover -s tests -v
+      - name: Compare frozen contract benchmark
+        run: |
+          python3 -B - <<'PY'
+          import json, pathlib, subprocess, sys
+          actual = json.loads(subprocess.check_output([sys.executable, "-B", "benchmarks/contracts.py"]))
+          expected = json.loads(pathlib.Path("benchmarks/contract-result.json").read_text())
+          assert actual == expected, (actual, expected)
+          print(json.dumps(actual, sort_keys=True))
+          PY
+      - name: Version consistency
+        run: |
+          python3 -B - <<'PY'
+          import pathlib, re
+          from aion_vault import __version__
+          metadata = pathlib.Path("pyproject.toml").read_text()
+          assert re.search(r'^version = "([^"]+)"$', metadata, re.M)[1] == __version__
+          assert f"## {__version__}" in pathlib.Path("CHANGELOG.md").read_text()
+          assert f"v{__version__}" in pathlib.Path("README.md").read_text()
+          PY
