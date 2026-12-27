@@ -14,9 +14,11 @@
 
 ## Quick start
 
-From the repository on a supported local POSIX system:
+On macOS or Linux with Python 3.10+, no package installation is needed:
 
 ```sh
+git clone https://github.com/engel214/aion-recovery-vault.git
+cd aion-recovery-vault
 python3 -B -m aion_vault snapshot --source examples --file demo.txt --destination /tmp/aion-demo-new
 python3 -B -m aion_vault verify --checkpoint /tmp/aion-demo-new
 python3 -B -m aion_vault restore --checkpoint /tmp/aion-demo-new --destination /tmp/aion-recovered-new
