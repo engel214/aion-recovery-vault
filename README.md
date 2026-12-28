@@ -1,6 +1,6 @@
 # AION Recovery Vault
 
-![AION | Verify before recovery](docs/banner.svg)
+![AION. Recovery Vault. Checkpoint deliberately. Verify fully. Restore into a new place.](docs/banner.svg)
 
 **Local checkpoints you can verify before restoring.** An early standalone tool for explicit, bounded file snapshots and safe recovery into a brand-new directory. It never overwrites the selected source or an existing restore destination.
 
