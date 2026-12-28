@@ -465,3 +465,4 @@ def restore(checkpoint, destination, *, expected_manifest_sha256=None,
             "manifest_sha256": manifest_hash, "trusted_digest_checked": expected_manifest_sha256 is not None,
             "integrity_scope": _integrity_scope(expected_manifest_sha256),
             "executable_metadata_applied": restore_executable}
+# proof
