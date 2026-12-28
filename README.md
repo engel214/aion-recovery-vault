@@ -57,3 +57,4 @@ Read [audit details, tests and limits](docs/AUDIT-0.3.md). The original determin
 ## Storage-fault and SQLite consistency validation
 
 [Storage and SQLite experiment](docs/STORAGE-AND-SQLITE.md): 16 one-shot synthetic I/O failures refused; 32/32 files recovered on fresh retries. The SQLite WAL counterexample shows why byte integrity and `integrity_check` alone cannot establish application consistency. SQLite-specific online backup semantics are not an AION runtime feature or a generic live-database guarantee.
+

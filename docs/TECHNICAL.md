@@ -11,3 +11,4 @@ Documentation comparison, not direct performance competition. No source code fro
 ## Maintenance plan
 
 Daily checks for legitimate issues and CI; weekly review of genuine defects, recovery semantics, file-system compatibility and safety. Approve release only after test/benchmark pass and review redaction, resource bounds, path handling and no-overwrite invariants. Next research: separately trusted signed manifests, failure/crash tests, transaction-aware database adapters and comparison on a licensed corpus. Never attach real private checkpoints or access production systems in CI.
+
