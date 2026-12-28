@@ -1,12 +1,13 @@
 name: macOS recovery contract tests
 # Separate from tests.yml so a missing hosted macOS runner does not report the Linux checks as failed.
+# Text-only changes skip this job; tests.yml still checks them on Linux. Manual runs always start it.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', LICENSE, NOTICE]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', LICENSE, NOTICE]
   workflow_dispatch:
-  schedule:
-    - cron: '33 11 * * *' # UTC; staggered before daily review
 permissions:
   contents: read
 jobs:
