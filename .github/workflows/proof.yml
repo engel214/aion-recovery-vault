@@ -1,0 +1,13 @@
+name: Text filter proof
+on:
+  push:
+    branches: ['ci-proof/**']
+    paths-ignore: ['**.md', 'docs/**', LICENSE, NOTICE]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo "code change detected"
