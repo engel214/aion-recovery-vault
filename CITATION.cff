@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: AION Recovery Vault
+message: Cite this software using the metadata below. Record the exact release tag or commit
+  used. Current development is Apache-2.0; earlier tagged releases retain MIT. Preserve all
+  applicable attribution notices.
+type: software
+authors:
+- given-names: Yan
+  family-names: Engel
+  orcid: https://orcid.org/0009-0009-3041-4064
+repository-code: https://github.com/engel214/aion-recovery-vault
+license: Apache-2.0
